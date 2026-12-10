@@ -1369,6 +1369,40 @@ message MeshConfig {
         //       tenant: "{your-environment-id}"
         //       clusterId: 1234
         DynatraceSampler dynatrace_sampler = 6;
+
+        // A sampler that samples traces based on the trace ID, as defined by the OpenTelemetry
+        // [TraceIdRatioBased](https://opentelemetry.io/docs/specs/otel/trace/sdk/#traceidratiobased) sampler.
+        //
+        // The percentage is the usual one: the Telemetry API's `randomSamplingPercentage`, else
+        // `defaultConfig.tracing.sampling`, else `PILOT_TRACE_SAMPLING`. This sampler only changes how
+        // it is applied: by trace ID, so proxies with the same percentage make the same decision.
+        //
+        // By default it is wrapped in a [ParentBased](https://opentelemetry.io/docs/specs/otel/trace/sdk/#parentbased)
+        // sampler: requests with an incoming trace context follow the parent's sampled flag, and the
+        // percentage applies only to traces that start at this proxy. If workload A samples 10% and
+        // workload B 20%, traces from A to B are sampled at 10%. This keeps traces complete across hops
+        // even when applications forward only `traceparent`.
+        //
+        // Proxies older than 1.33 do not support this sampler and keep random sampling at the same
+        // percentage.
+        //
+        // Example configuration:
+        //
+        // ```yaml
+        // - name: otel-tracing
+        //   opentelemetry:
+        //     port: 4317
+        //     service: opentelemetry-collector.observability.svc.cluster.local
+        //     traceIdRatioBasedSampler: {}
+        // ```
+        TraceIdRatioBasedSampler trace_id_ratio_based_sampler = 10;
+      }
+
+      message TraceIdRatioBasedSampler {
+        // Optional. If true (the default), a request with an incoming trace context follows the
+        // parent's sampled flag. If false, every proxy decides from the trace ID alone; a proxy with a
+        // higher percentage then samples a superset of the traces a lower one samples.
+        google.protobuf.BoolValue parent_based = 1;
       }
 
       message DynatraceSampler {

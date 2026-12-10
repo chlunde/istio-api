@@ -1,0 +1,9 @@
+apiVersion: release-notes/v2
+kind: feature
+area: telemetry
+issue:
+  - https://github.com/istio/istio/issues/63230
+releaseNotes:
+- |
+    **Added** `traceIdRatioBasedSampler` to `OpenTelemetryTracingProvider`. It applies the existing sampling
+    percentage by trace ID instead of at random, and by default follows the sampled flag of an incoming `traceparent`.

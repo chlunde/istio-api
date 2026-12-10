@@ -303,6 +303,17 @@ func (this *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) Unmarshal
 	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_TraceIdRatioBasedSampler
+func (this *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_TraceIdRatioBasedSampler) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_TraceIdRatioBasedSampler
+func (this *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_TraceIdRatioBasedSampler) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
 // MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler
 func (this *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler) MarshalJSON() ([]byte, error) {
 	str, err := ConfigMarshaler.MarshalToString(this)
