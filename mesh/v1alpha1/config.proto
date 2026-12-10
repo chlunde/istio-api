@@ -1369,6 +1369,40 @@ message MeshConfig {
         //       tenant: "{your-environment-id}"
         //       clusterId: 1234
         DynatraceSampler dynatrace_sampler = 6;
+
+        // A sampler that samples a percentage of traces based on the trace ID, as defined by the
+        // OpenTelemetry [TraceIdRatioBased](https://opentelemetry.io/docs/specs/otel/trace/sdk/#traceidratiobased) sampler.
+        //
+        // By default it is wrapped in a [ParentBased](https://opentelemetry.io/docs/specs/otel/trace/sdk/#parentbased)
+        // sampler: the ratio applies only to new traces (no incoming trace context), and requests with a
+        // parent context follow the parent's sampled flag. This keeps traces complete across hops even when
+        // applications forward only `traceparent`.
+        //
+        // When a sampler is configured, the `randomSamplingPercentage` of the Telemetry API is not used:
+        // all requests reach the sampler, and the sampler makes the decision. Proxies older than 1.33 do
+        // not support this sampler and keep using `randomSamplingPercentage`.
+        //
+        // Example configuration:
+        //
+        // ```yaml
+        // - name: otel-tracing
+        //   opentelemetry:
+        //     port: 4317
+        //     service: opentelemetry-collector.observability.svc.cluster.local
+        //     traceIdRatioBasedSampler:
+        //       samplingPercentage: 3
+        // ```
+        TraceIdRatioBasedSampler trace_id_ratio_based_sampler = 10;
+      }
+
+      message TraceIdRatioBasedSampler {
+        // Percentage of traces to sample, between 0.0 and 100.0, with a precision of 0.0001.
+        double sampling_percentage = 1;
+
+        // Optional. If true (the default), the decision for a request with an incoming trace context
+        // follows the parent's sampled flag, and `samplingPercentage` applies only to new traces.
+        // If false, every proxy makes its own decision from the trace ID.
+        google.protobuf.BoolValue parent_based = 2;
       }
 
       message DynatraceSampler {

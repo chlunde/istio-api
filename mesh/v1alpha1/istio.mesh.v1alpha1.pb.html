@@ -5,7 +5,7 @@ location: https://istio.io/docs/reference/config/istio.mesh.v1alpha1.html
 layout: protoc-gen-docs
 generator: protoc-gen-docs
 weight: 20
-number_of_entries: 94
+number_of_entries: 95
 ---
 <p>Configuration affecting the service mesh as a whole.</p>
 
@@ -2508,6 +2508,64 @@ logic is used (controlled by <code>TracingServiceName</code> in <code>ProxyConfi
       tenant: &quot;{your-environment-id}&quot;
       clusterId: 1234
 </code></pre>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-trace_id_ratio_based_sampler" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-trace_id_ratio_based_sampler">traceIdRatioBasedSampler</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-TraceIdRatioBasedSampler">TraceIdRatioBasedSampler (oneof)</a></div>
+</div></td>
+<td>
+<p>A sampler that samples a percentage of traces based on the trace ID, as defined by the
+OpenTelemetry <a href="https://opentelemetry.io/docs/specs/otel/trace/sdk/#traceidratiobased">TraceIdRatioBased</a> sampler.</p>
+<p>By default it is wrapped in a <a href="https://opentelemetry.io/docs/specs/otel/trace/sdk/#parentbased">ParentBased</a>
+sampler: the ratio applies only to new traces (no incoming trace context), and requests with a
+parent context follow the parent&rsquo;s sampled flag. This keeps traces complete across hops even when
+applications forward only <code>traceparent</code>.</p>
+<p>When a sampler is configured, the <code>randomSamplingPercentage</code> of the Telemetry API is not used:
+all requests reach the sampler, and the sampler makes the decision. Proxies older than 1.33 do
+not support this sampler and keep using <code>randomSamplingPercentage</code>.</p>
+<p>Example configuration:</p>
+<pre><code class="language-yaml">- name: otel-tracing
+  opentelemetry:
+    port: 4317
+    service: opentelemetry-collector.observability.svc.cluster.local
+    traceIdRatioBasedSampler:
+      samplingPercentage: 3
+</code></pre>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h5 id="MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-TraceIdRatioBasedSampler">TraceIdRatioBasedSampler</h5>
+<section>
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-TraceIdRatioBasedSampler-sampling_percentage">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-TraceIdRatioBasedSampler-sampling_percentage">samplingPercentage</a></code></div>
+<div class="type">double</div>
+</div></td>
+<td>
+<p>Percentage of traces to sample, between 0.0 and 100.0, with a precision of 0.0001.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-TraceIdRatioBasedSampler-parent_based">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-OpenTelemetryTracingProvider-TraceIdRatioBasedSampler-parent_based">parentBased</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
+</div></td>
+<td>
+<p>If true (the default), the decision for a request with an incoming trace context
+follows the parent&rsquo;s sampled flag, and <code>samplingPercentage</code> applies only to new traces.
+If false, every proxy makes its own decision from the trace ID.</p>
 
 </td>
 </tr>
